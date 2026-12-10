@@ -2,7 +2,7 @@
 
 My UNIGIS LiDAR coursework explored point-cloud inspection and preparing a Gisborne dataset for a Potree browser viewer. A format-compatibility problem provides the central question: **what changes when a cloud is converted so another tool can read it?**
 
-**Status: original viewer recovered and audited; new display build under review.** All 677,901 source and archived viewer points have been compared. A new 80,003-point format-8 sample and automated viewer build are prepared. No new public demo or visual pass is claimed yet.
+**Status: data checks pass; browser review pending.** All 677,901 source and archived viewer points have been compared. The revised 80,003-point viewer build restores extended returns and passes its record-level checks. No new public demo or visual pass is claimed yet.
 
 ## Evidence already recovered
 
@@ -34,9 +34,11 @@ The included [format-8 sample](data/gisborne_sample.laz) retains all source poin
 
 The first checksum-pinned PotreeConverter 2.1.5 build preserved NIR and scan angles, but still changed 1,895 return numbers and 7,758 return counts. [Measured first-build evidence](evidence/viewer_build_before_repair.json).
 
-The revised workflow explicitly restores the two return fields from matched source records, rereads the written bytes and checks the result. It also restores horizontal projection metadata and preserves the full source CRS as WKT. Local repair tests pass; the full generated build remains under review. Count, matching identity attributes, NIR, scan angle, user data, coordinate tolerance and repaired returns are required checks. This is a display derivative: coordinates are quantised and some acquisition flags are not exported separately. The included LAZ retains the source dimensions.
+The revised workflow explicitly restores the two return fields from matched source records, rereads the written bytes and checks the result. It also restores horizontal projection metadata and preserves the full source CRS as WKT. The complete generated build passed on 10 December 2026: all 80,003 points were matched, and return values, NIR, scan angles and user data match the source exactly. Coordinate changes stay within approximately 1 mm per axis. [After-repair evidence](evidence/viewer_build_after_repair.json).
 
-The workflow saves a review artifact; it does not automatically publish a website. Its browser appearance and interactions still require review.
+This is a display derivative: coordinates are quantised and some acquisition flags are not exported separately. The included LAZ retains the source dimensions. Record-level agreement does not establish survey accuracy or correct browser rendering.
+
+The workflow saves a review artifact; it does not automatically publish a website. Its browser appearance and interactions still require review. [Open and review the build](docs/viewer_review.md).
 
 ## Contribution and next step
 

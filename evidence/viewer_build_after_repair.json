@@ -1,0 +1,64 @@
+{
+  "converter_release": "2.1.5",
+  "source_sha256": "0ee56ea516f7d4136313034b54ca765e49a4c7cba5b1b97ef29d9721efc7a80c",
+  "metadata_sha256": "c96bc68b5f84d5db47a32edfdc86d376ca345b1a734224597eb1fc5e4c43fade",
+  "octree_sha256": "0ff6be18c1802918193d221f4872562b72e49f2900a5a635ff34cf62f6c5263b",
+  "point_count": 80003,
+  "attributes": [
+    "position",
+    "intensity",
+    "return number",
+    "number of returns",
+    "classification flags",
+    "classification",
+    "user data",
+    "scan angle",
+    "point source id",
+    "gps-time",
+    "rgb",
+    "NIR"
+  ],
+  "bytes_per_point": 39,
+  "essential_display_checks": {
+    "point_count": true,
+    "preserved_identity_attributes": true,
+    "NIR_exact": true,
+    "scan_angle_exact": true,
+    "user_data_exact": true,
+    "signed_angle_metadata_consistent": true,
+    "coordinate_error_within_one_output_step": true,
+    "source_file_unchanged": true,
+    "restored_return_fields_exact_after_reread": true
+  },
+  "changed_point_counts_by_attribute": {
+    "NIR": 0,
+    "return number": 0,
+    "number of returns": 0,
+    "scan angle": 0,
+    "user data": 0
+  },
+  "signed_angle_metadata_issues": [],
+  "coordinate_max_absolute_error_m": [
+    0.0009999999310821295,
+    0.0010000001639127731,
+    0.0009999999999763531
+  ],
+  "duplicate_alignment_group_sizes": [],
+  "attribute_differences_before_repair": {
+    "return number": 1895,
+    "number of returns": 7758
+  },
+  "restored_fields": [
+    "return number",
+    "number of returns"
+  ],
+  "source_fields_not_exported_separately": [
+    "scanner_channel",
+    "scan_direction_flag",
+    "edge_of_flight_line"
+  ],
+  "output_projection": "+proj=tmerc +lat_0=0 +lon_0=173 +k=0.9996 +x_0=1600000 +y_0=10000000 +ellps=GRS80 +units=m +no_defs +type=crs",
+  "scope": "All point records compared; source survey accuracy and browser rendering not validated",
+  "workflow_run": "https://github.com/HenryB-GIS/lidar-inspection-web/actions/runs/48551243700",
+  "commit": "6babf170b71849769837fc65b0c604098ae04c2b"
+}

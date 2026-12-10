@@ -68,7 +68,18 @@ A new 80,003-point display sample preserves format 8 and all source dimensions. 
 
 The first automated PotreeConverter 2.1.5 build preserved NIR and scan angles exactly, but changed 1,895 return numbers and 7,758 return counts in the sample. That is measured evidence that format-8 support alone did not establish preservation of extended returns. [First-build record](../evidence/viewer_build_before_repair.json).
 
-An explicit post-conversion repair now restores the two return fields from matched source records. It preserves point order, record sizes and hierarchy offsets, updates field ranges and histograms, then rereads the output bytes. Point identity or coordinate mismatches prevent repair. Horizontal projection metadata is restored from the source; the full compound CRS is retained as WKT without transforming coordinates. Nine local tests include reordered records, unchanged unrelated fields and refusal on inconsistent inputs. The complete revised build still requires verification.
+An explicit post-conversion repair now restores the two return fields from matched source records. It preserves point order, record sizes and hierarchy offsets, updates field ranges and histograms, then rereads the output bytes. Point identity or coordinate mismatches prevent repair. Horizontal projection metadata is restored from the source; the full compound CRS is retained as WKT without transforming coordinates. Nine tests include reordered records, unchanged unrelated fields and refusal on inconsistent inputs; they pass locally and in GitHub Actions.
+
+The complete revised build passed on 10 December 2026. All 80,003 points matched; the saved return fields, NIR, scan angle and user data exactly matched the source sample. Coordinates stayed within approximately 1 mm per axis, the signed-angle metadata was consistent and the source hash was unchanged. [After-repair evidence and exact build](../evidence/viewer_build_after_repair.json).
+
+| Sample attribute | Converter output before repair | Saved viewer after repair |
+| --- | ---: | ---: |
+| Altered return numbers | 1,895 | 0 |
+| Altered return counts | 7,758 | 0 |
+| Altered NIR values | 0 | 0 |
+| Altered scan angles | 0 | 0 |
+
+The two return-change counts overlap. They are field-specific counts, not a sum of distinct affected points.
 
 The generated viewer links its validation JSON and displays attribution. Coordinates remain quantised, and scanner channel, scan-direction flag and edge-of-flight-line flag are not exported as separate viewer fields. The original source and the included format-8 LAZ sample retain their dimensions. This is an inspected display derivative, not a lossless LAS replacement. The workflow saves a review artifact and does not automatically deploy a public site.
 
@@ -84,6 +95,6 @@ The course's ground-classification experiment is outside this case study: it had
 
 ## Next edition
 
-Run and inspect the new converter build, address or clearly bound any remaining attribute differences, review browser behaviour, then publish the attributed demonstration. Preserve the source and keep the original conversion audit available as the before state.
+Review browser behaviour using the [build-review instructions](viewer_review.md), then publish the attributed demonstration. The numerical checks are complete for their stated scope; visual and interaction checks remain separate. Preserve the source and keep both conversion audits available as before states.
 
 Source: `Lidar_Briscoe_108478.pdf`, especially pp13-16, 30-38 and 40-43; the four files listed in [header_audit.json](../evidence/header_audit.json), and the recovered original viewer. Only the attributed display sample is included, not the full clouds or course report.
