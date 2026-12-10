@@ -1,0 +1,208 @@
+{
+  "audit_date": "2026-12-09",
+  "method": "Header inspection only; no record-level verification or viewer rebuild",
+  "laspy_version": "2.5.4",
+  "files": [
+    {
+      "file": "Assignment 2/2219.las",
+      "bytes": 144758895,
+      "las_version": "1.4",
+      "point_format": 6,
+      "header_point_count": 4825235,
+      "dimensions": [
+        "X",
+        "Y",
+        "Z",
+        "intensity",
+        "return_number",
+        "number_of_returns",
+        "synthetic",
+        "key_point",
+        "withheld",
+        "overlap",
+        "scanner_channel",
+        "scan_direction_flag",
+        "edge_of_flight_line",
+        "classification",
+        "user_data",
+        "scan_angle",
+        "point_source_id",
+        "gps_time"
+      ],
+      "scales": [
+        0.01,
+        0.01,
+        0.01
+      ],
+      "offsets": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "bounds_min": [
+        398200.0,
+        138600.0,
+        -6.16
+      ],
+      "bounds_max": [
+        398999.99,
+        139399.99,
+        432.83
+      ],
+      "crs": "COMPD_CS[\"NAD83 / Maryland + NAVD88 height - Geoid12B (metre)\",PROJCS[\"NAD83 / Maryland\",GEOGCS[\"NAD83\",DATUM[\"North_American_Datum_1983\",SPHEROID[\"GRS 1980\",6378137,298.257222101,AUTHORITY[\"EPSG\",\"7019\"]],TOWGS84[0,0,0,0,0,0,0],AUTHORITY[\"EPSG\",\"6269\"]],PRIMEM[\"Greenwich\",0,AUTHORITY[\"EPSG\",\"8901\"]],UNIT[\"degree\",0.0174532925199433,AUTHORITY[\"EPSG\",\"9122\"]],AUTHORITY[\"EPSG\",\"4269\"]],PROJECTION[\"Lambert_Conformal_Conic_2SP\"],PARAMETER[\"standard_parallel_1\",39.45],PARAMETER[\"standard_parallel_2\",38.3],PARAMETER[\"latitude_of_origin\",37.66666666666666],PARAMETER[\"central_meridian\",-77],PARAMETER[\"false_easting\",400000],PARAMETER[\"false_northing\",0],UNIT[\"metre\",1,AUTHORITY[\"EPSG\",\"9001\"]],AXIS[\"X\",EAST],AXIS[\"Y\",NORTH],AUTHORITY[\"EPSG\",\"26985\"]],VERT_CS[\"NAVD88 height - Geoid12B (metre)\",VERT_DATUM[\"North American Vertical Datum 1988\",2005,AUTHORITY[\"EPSG\",\"5103\"]],HEIGHT_MODEL[\"US Geoid Model 2012B\"],UNIT[\"metre\",1,AUTHORITY[\"EPSG\",\"9001\"]],AUTHORITY[\"EPSG\",\"5703\"]]]",
+      "sha256": "042052a9e49f0487c1e9615390e4e229130ad4c320ff19d4925242115888f4ef"
+    },
+    {
+      "file": "Assignment 2/Hamilton.las",
+      "bytes": 23457947,
+      "las_version": "1.4",
+      "point_format": 7,
+      "header_point_count": 651544,
+      "dimensions": [
+        "X",
+        "Y",
+        "Z",
+        "intensity",
+        "return_number",
+        "number_of_returns",
+        "synthetic",
+        "key_point",
+        "withheld",
+        "overlap",
+        "scanner_channel",
+        "scan_direction_flag",
+        "edge_of_flight_line",
+        "classification",
+        "user_data",
+        "scan_angle",
+        "point_source_id",
+        "gps_time",
+        "red",
+        "green",
+        "blue"
+      ],
+      "scales": [
+        0.001,
+        0.001,
+        0.001
+      ],
+      "offsets": [
+        500000.0,
+        7000000.0,
+        0.0
+      ],
+      "bounds_min": [
+        1803745.714,
+        5814531.399,
+        -580.107
+      ],
+      "bounds_max": [
+        1804052.105,
+        5814740.677,
+        106.465
+      ],
+      "crs": "COMPD_CS[\"NZGD2000 / New Zealand Transverse Mercator 2000 + NZVD2016 height\",PROJCS[\"NZGD2000 / New Zealand Transverse Mercator 2000\",GEOGCS[\"NZGD2000\",DATUM[\"New_Zealand_Geodetic_Datum_2000\",SPHEROID[\"GRS 1980\",6378137,298.257222101,AUTHORITY[\"EPSG\",\"7019\"]],AUTHORITY[\"EPSG\",\"6167\"]],PRIMEM[\"Greenwich\",0,AUTHORITY[\"EPSG\",\"8901\"]],UNIT[\"degree\",0.0174532925199433,AUTHORITY[\"EPSG\",\"9122\"]],AUTHORITY[\"EPSG\",\"4167\"]],PROJECTION[\"Transverse_Mercator\"],PARAMETER[\"latitude_of_origin\",0],PARAMETER[\"central_meridian\",173],PARAMETER[\"scale_factor\",0.9996],PARAMETER[\"false_easting\",1600000],PARAMETER[\"false_northing\",10000000],UNIT[\"metre\",1,AUTHORITY[\"EPSG\",\"9001\"]],AXIS[\"Northing\",NORTH],AXIS[\"Easting\",EAST],AUTHORITY[\"EPSG\",\"2193\"]],VERT_CS[\"NZVD2016 height\",VERT_DATUM[\"New Zealand Vertical Datum 2016\",2005,AUTHORITY[\"EPSG\",\"1169\"]],UNIT[\"metre\",1,AUTHORITY[\"EPSG\",\"9001\"]],AXIS[\"Gravity-related height\",UP],AUTHORITY[\"EPSG\",\"7839\"]]]",
+      "sha256": "1ad4954c2dafd58f97ad725b0afec1119ef5742cea7e7f62e3a10b49c1744dff"
+    },
+    {
+      "file": "Assignment 2/Mexico.las",
+      "bytes": 140151545,
+      "las_version": "1.2",
+      "point_format": 1,
+      "header_point_count": 5005397,
+      "dimensions": [
+        "X",
+        "Y",
+        "Z",
+        "intensity",
+        "return_number",
+        "number_of_returns",
+        "scan_direction_flag",
+        "edge_of_flight_line",
+        "classification",
+        "synthetic",
+        "key_point",
+        "withheld",
+        "scan_angle_rank",
+        "user_data",
+        "point_source_id",
+        "gps_time"
+      ],
+      "scales": [
+        0.01,
+        0.01,
+        0.01
+      ],
+      "offsets": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "bounds_min": [
+        697971.85,
+        1977455.9100000001,
+        34.58
+      ],
+      "bounds_max": [
+        698639.89,
+        1977861.51,
+        404.53000000000003
+      ],
+      "crs": "EPSG:32615",
+      "sha256": "5fdefb57394ace09b08d5218146fdd73fde764869e224c0d63cb058e17131d80"
+    },
+    {
+      "file": "Assignment 5/Gisborne.laz",
+      "bytes": 6538027,
+      "las_version": "1.4",
+      "point_format": 8,
+      "header_point_count": 677901,
+      "dimensions": [
+        "X",
+        "Y",
+        "Z",
+        "intensity",
+        "return_number",
+        "number_of_returns",
+        "synthetic",
+        "key_point",
+        "withheld",
+        "overlap",
+        "scanner_channel",
+        "scan_direction_flag",
+        "edge_of_flight_line",
+        "classification",
+        "user_data",
+        "scan_angle",
+        "point_source_id",
+        "gps_time",
+        "red",
+        "green",
+        "blue",
+        "nir"
+      ],
+      "scales": [
+        0.001,
+        0.001,
+        0.001
+      ],
+      "offsets": [
+        1000000.0,
+        5000000.0,
+        0.0
+      ],
+      "bounds_min": [
+        2050482.097,
+        5753964.25,
+        364.81100000000004
+      ],
+      "bounds_max": [
+        2050622.534,
+        5754101.516,
+        429.766
+      ],
+      "crs": "COMPD_CS[\"NZGD2000 / New Zealand Transverse Mercator 2000 + NZVD2016 height\",PROJCS[\"NZGD2000 / New Zealand Transverse Mercator 2000\",GEOGCS[\"NZGD2000\",DATUM[\"New_Zealand_Geodetic_Datum_2000\",SPHEROID[\"GRS 1980\",6378137,298.257222101,AUTHORITY[\"EPSG\",\"7019\"]],AUTHORITY[\"EPSG\",\"6167\"]],PRIMEM[\"Greenwich\",0,AUTHORITY[\"EPSG\",\"8901\"]],UNIT[\"degree\",0.0174532925199433,AUTHORITY[\"EPSG\",\"9122\"]],AUTHORITY[\"EPSG\",\"4167\"]],PROJECTION[\"Transverse_Mercator\"],PARAMETER[\"latitude_of_origin\",0],PARAMETER[\"central_meridian\",173],PARAMETER[\"scale_factor\",0.9996],PARAMETER[\"false_easting\",1600000],PARAMETER[\"false_northing\",10000000],UNIT[\"metre\",1,AUTHORITY[\"EPSG\",\"9001\"]],AXIS[\"Northing\",NORTH],AXIS[\"Easting\",EAST],AUTHORITY[\"EPSG\",\"2193\"]],VERT_CS[\"NZVD2016 height\",VERT_DATUM[\"New Zealand Vertical Datum 2016\",2005,AUTHORITY[\"EPSG\",\"1169\"]],UNIT[\"metre\",1,AUTHORITY[\"EPSG\",\"9001\"]],AXIS[\"Gravity-related height\",UP],AUTHORITY[\"EPSG\",\"7839\"]]]",
+      "sha256": "f5d33b9ead4b9d345fbf311847f3df7f15cd0bfeed2ae9b4e0fa6670d6a6efb7"
+    }
+  ]
+}
