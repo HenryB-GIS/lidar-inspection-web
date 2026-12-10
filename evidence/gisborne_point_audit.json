@@ -1,0 +1,135 @@
+{
+  "audit_date": "2026-12-10",
+  "source_filename": "Gisborne.laz",
+  "source_sha256": "f5d33b9ead4b9d345fbf311847f3df7f15cd0bfeed2ae9b4e0fa6670d6a6efb7",
+  "scope": "All point records decoded; aggregate format-compatibility audit, not an accuracy assessment",
+  "versions": {
+    "python": "3.11.5",
+    "laspy": "2.5.4",
+    "numpy": "1.26.2",
+    "lazrs": "0.6.1"
+  },
+  "source_version": "1.4",
+  "source_point_format": 8,
+  "decoded_point_count": 677901,
+  "dimensions": [
+    "X",
+    "Y",
+    "Z",
+    "intensity",
+    "return_number",
+    "number_of_returns",
+    "synthetic",
+    "key_point",
+    "withheld",
+    "overlap",
+    "scanner_channel",
+    "scan_direction_flag",
+    "edge_of_flight_line",
+    "classification",
+    "user_data",
+    "scan_angle",
+    "point_source_id",
+    "gps_time",
+    "red",
+    "green",
+    "blue",
+    "nir"
+  ],
+  "record_bounds": {
+    "min": [
+      2050482.097,
+      5753964.25,
+      364.81100000000004
+    ],
+    "max": [
+      2050622.534,
+      5754101.516,
+      429.766
+    ]
+  },
+  "checks": {
+    "decoded_count_matches_header": true,
+    "finite_coordinates": true,
+    "minimum_bounds_match_header": true,
+    "maximum_bounds_match_header": true,
+    "return_number_between_1_and_number_of_returns": true,
+    "source_file_hash_unchanged": true
+  },
+  "classification_counts": {
+    "2": 59286,
+    "3": 95584,
+    "4": 30271,
+    "5": 492706,
+    "7": 53,
+    "18": 1
+  },
+  "return_number_counts": {
+    "1": 198634,
+    "2": 152321,
+    "3": 117396,
+    "4": 85907,
+    "5": 58981,
+    "6": 36274,
+    "7": 19198,
+    "8": 8258,
+    "9": 789,
+    "10": 128,
+    "11": 15
+  },
+  "number_of_returns_counts": {
+    "1": 44121,
+    "2": 54902,
+    "3": 86052,
+    "4": 111062,
+    "5": 121774,
+    "6": 111093,
+    "7": 82767,
+    "8": 58669,
+    "9": 6255,
+    "10": 1009,
+    "11": 195,
+    "12": 2
+  },
+  "nir_range": [
+    256,
+    60416
+  ],
+  "scan_angle_degrees_range": [
+    -17.748,
+    1.092
+  ],
+  "crs_name": "NZGD2000 / New Zealand Transverse Mercator 2000 + NZVD2016 height",
+  "crs_components": [
+    {
+      "name": "NZGD2000 / New Zealand Transverse Mercator 2000",
+      "authority": [
+        "EPSG",
+        "2193"
+      ]
+    },
+    {
+      "name": "NZVD2016 height",
+      "authority": [
+        "EPSG",
+        "7839"
+      ]
+    }
+  ],
+  "target": "LAS 1.2 point format 3, standard dimensions only",
+  "legacy_risks": {
+    "return_number_exceeds_7": 9190,
+    "number_of_returns_exceeds_7": 66130,
+    "classification_exceeds_31": 0,
+    "nonzero_nir_without_standard_target_field": 677901,
+    "nonzero_overlap_without_standard_target_field": 0,
+    "nonzero_scanner_channel_without_standard_target_field": 0,
+    "scan_angle_not_exact_integer_degrees": 675574
+  },
+  "laspy_conversion_probe": {
+    "status": "rejected",
+    "exception": "OverflowError",
+    "message": "value 11 is greater than allowed (max: 7)"
+  },
+  "decision": "Keep the LAS 1.4 format-8 source; do not silently clamp returns or discard NIR for a viewer"
+}
