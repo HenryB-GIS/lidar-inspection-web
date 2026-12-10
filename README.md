@@ -26,13 +26,15 @@ python scripts/compare_archived_viewer.py --source "PATH/TO/Gisborne.laz" --view
 python -m unittest discover -s tests -v
 ```
 
-Tested against the private archive with Python 3.11 and laspy 2.5.4. Six tests cover format limits and point alignment, including duplicate identities. The audits read inputs without changing them.
+Tested against the private archive with Python 3.11 and laspy 2.5.4. Nine tests cover format limits, point alignment and repair of reordered records, including refusal on mismatched inputs. The source files remain unchanged; the explicit repair option changes only the generated viewer derivative.
 
 ## New display sample and build
 
 The included [format-8 sample](data/gisborne_sample.laz) retains all source point dimensions, including NIR and extended returns. It contains 80,003 points selected by a documented deterministic method. Its compressed-file roundtrip checks pass. [Sample manifest](evidence/sample_manifest.json) · [Data licence and credits](DATA_SOURCES.md).
 
-The **Build and inspect Gisborne viewer** workflow downloads checksum-pinned PotreeConverter 2.1.5, creates a viewer and compares every output record. Point count, preserved identity attributes, NIR and coordinate tolerance are required display checks. Any return or scan-angle differences are reported separately and shown in the viewer banner. Passing those checks would establish only their stated scope, not a universally lossless conversion.
+The first checksum-pinned PotreeConverter 2.1.5 build preserved NIR and scan angles, but still changed 1,895 return numbers and 7,758 return counts. [Measured first-build evidence](evidence/viewer_build_before_repair.json).
+
+The revised workflow explicitly restores the two return fields from matched source records, rereads the written bytes and checks the result. It also restores horizontal projection metadata and preserves the full source CRS as WKT. Local repair tests pass; the full generated build remains under review. Count, matching identity attributes, NIR, scan angle, user data, coordinate tolerance and repaired returns are required checks. This is a display derivative: coordinates are quantised and some acquisition flags are not exported separately. The included LAZ retains the source dimensions.
 
 The workflow saves a review artifact; it does not automatically publish a website. Its browser appearance and interactions still require review.
 

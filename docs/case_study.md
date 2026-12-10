@@ -66,7 +66,11 @@ These are measurements across the full source-to-viewer chain. They do not isola
 
 A new 80,003-point display sample preserves format 8 and all source dimensions. It selects 80,000 records using a fixed random seed and adds three rare or extended-return examples. Complete point-record equality, CRS, scale and offset checks pass after LAZ writing and rereading. This display selection is not a weighted analysis sample.
 
-An automated, checksum-pinned converter build and full-record output validator are included. They deliberately distinguish required display checks from measured attribute differences. The generated viewer links its validation JSON and displays any differences, with source attribution. The build remains under review and does not automatically deploy a public site.
+The first automated PotreeConverter 2.1.5 build preserved NIR and scan angles exactly, but changed 1,895 return numbers and 7,758 return counts in the sample. That is measured evidence that format-8 support alone did not establish preservation of extended returns. [First-build record](../evidence/viewer_build_before_repair.json).
+
+An explicit post-conversion repair now restores the two return fields from matched source records. It preserves point order, record sizes and hierarchy offsets, updates field ranges and histograms, then rereads the output bytes. Point identity or coordinate mismatches prevent repair. Horizontal projection metadata is restored from the source; the full compound CRS is retained as WKT without transforming coordinates. Nine local tests include reordered records, unchanged unrelated fields and refusal on inconsistent inputs. The complete revised build still requires verification.
+
+The generated viewer links its validation JSON and displays attribution. Coordinates remain quantised, and scanner channel, scan-direction flag and edge-of-flight-line flag are not exported as separate viewer fields. The original source and the included format-8 LAZ sample retain their dimensions. This is an inspected display derivative, not a lossless LAS replacement. The workflow saves a review artifact and does not automatically deploy a public site.
 
 The [source and licence record](../DATA_SOURCES.md) identifies the OpenTopography/LINZ dataset and its CC BY 4.0 terms. This resolves the Gisborne sample's attribution question; it does not license unrelated coursework clouds or the complete report.
 

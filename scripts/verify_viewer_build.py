@@ -18,6 +18,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--source', required=True, type=Path)
     parser.add_argument('--site', required=True, type=Path)
+    parser.add_argument('--repair-returns', action='store_true',
+                        help='Restore return fields from matched source records in this generated build only')
     args = parser.parse_args()
     candidates = list(args.site.glob('pointclouds/**/metadata.json'))
     if len(candidates) != 1:
@@ -48,6 +50,7 @@ def main():
     if payload.stat().st_size % dtype.itemsize:
         raise ValueError('Partial point record')
     target = np.fromfile(payload, dtype=dtype)
+    source_hash_before = sha256(args.source)
     source = laspy.read(args.source)
     required = {'position', 'intensity', 'rgb', 'gps-time', 'point source id', 'classification', 'NIR'}
     if not required.issubset(dtype.names):
@@ -61,6 +64,41 @@ def main():
                        target['point source id'], target['classification'])
     a, b, duplicates = align(sk, tk, sx, tx)
     delta = tx[b] - sx[a]
+    coordinate_check = bool(np.all(np.abs(delta) <= np.asarray(meta['scale']) + 1e-8))
+    if not coordinate_check or len(target) != meta['points']:
+        raise ValueError('Point count or coordinate check failed; generated files left unchanged')
+    before_repair = {}
+    repairs = []
+    if args.repair_returns:
+        crs = source.header.parse_crs()
+        if crs is None:
+            raise ValueError('Source CRS required before repair')
+        horizontal = crs.sub_crs_list[0] if crs.is_compound else crs
+        projection = horizontal.to_proj4()
+        # Target fields are uint8, so the complete format-8 range fits. No
+        # point order, hierarchy byte offsets or record sizes are changed.
+        for target_name, source_name in [('return number', 'return_number'),
+                                         ('number of returns', 'number_of_returns')]:
+            if target_name not in dtype.names or dtype.fields[target_name][0] != np.dtype('uint8'):
+                raise ValueError('Return repair requires an existing uint8 field')
+            values = np.asarray(source[source_name])[a]
+            before_repair[target_name] = int(np.count_nonzero(target[target_name][b] != values))
+            target[target_name][b] = values
+            attribute = next(x for x in meta['attributes'] if x['name'] == target_name)
+            attribute['min'], attribute['max'] = [int(values.min())], [int(values.max())]
+            if 'histogram' in attribute:
+                attribute['histogram'] = np.bincount(values, minlength=len(attribute['histogram'])).tolist()
+            repairs.append(target_name)
+        target.tofile(payload)
+        # Reread the bytes rather than accepting in-memory assignment as proof.
+        target = np.fromfile(payload, dtype=dtype)
+        meta['projection'] = projection
+        meta['portfolio_source_crs'] = {
+            'full_wkt': crs.to_wkt(),
+            'components': [{'name': c.name, 'authority': c.to_authority()} for c in crs.sub_crs_list],
+            'note': 'Restored metadata from source; point coordinates are not transformed',
+        }
+        metadata_file.write_text(json.dumps(meta, indent=2) + '\n', encoding='utf-8')
     differences = {}
     for target_name, source_name in [('NIR', 'nir'), ('return number', 'return_number'),
                                      ('number of returns', 'number_of_returns'), ('scan angle', 'scan_angle'),
@@ -71,16 +109,26 @@ def main():
         'point_count': len(target) == len(source.points) == meta['points'],
         'preserved_identity_attributes': True,
         'NIR_exact': differences['NIR'] == 0,
-        'coordinate_error_within_one_output_step': bool(np.all(np.abs(delta) <= np.asarray(meta['scale']) + 1e-8)),
+        'scan_angle_exact': differences['scan angle'] == 0,
+        'user_data_exact': differences['user data'] == 0,
+        'signed_angle_metadata_consistent': not signed_metadata_issues,
+        'coordinate_error_within_one_output_step': coordinate_check,
+        'source_file_unchanged': sha256(args.source) == source_hash_before,
     }
+    if args.repair_returns:
+        essentials['restored_return_fields_exact_after_reread'] = (
+            differences['return number'] == 0 and differences['number of returns'] == 0)
     report = {
-        'converter_release': '2.1.5', 'source_sha256': sha256(args.source),
+        'converter_release': '2.1.5', 'source_sha256': source_hash_before,
         'metadata_sha256': sha256(metadata_file), 'octree_sha256': sha256(payload),
         'point_count': len(target), 'attributes': list(dtype.names), 'bytes_per_point': dtype.itemsize,
         'essential_display_checks': essentials, 'changed_point_counts_by_attribute': differences,
         'signed_angle_metadata_issues': signed_metadata_issues,
         'coordinate_max_absolute_error_m': np.max(np.abs(delta), axis=0).tolist(),
         'duplicate_alignment_group_sizes': duplicates,
+        'attribute_differences_before_repair': before_repair,
+        'restored_fields': repairs,
+        'source_fields_not_exported_separately': ['scanner_channel', 'scan_direction_flag', 'edge_of_flight_line'],
         'output_projection': meta.get('projection'),
         'scope': 'All point records compared; source survey accuracy and browser rendering not validated',
     }
@@ -89,6 +137,8 @@ def main():
     changes = {name: count for name, count in differences.items() if count is None or count > 0}
     note = ('Attribute differences: ' + ', '.join(f'{name}: {count if count is not None else "not exported"}'
                                                 for name, count in changes.items())) if changes else 'Checked point attributes match the sample.'
+    if repairs:
+        note += ' Extended returns restored from source after conversion.'
     banner = f'''<header class="portfolio-banner"><strong>Gisborne LiDAR: inspecting a conversion</strong>
 <span>{len(target):,} sampled points. Display derivative; not the complete survey.</span>
 <small>{html.escape(note)} <a href="build_validation.json">Full checks</a> ·

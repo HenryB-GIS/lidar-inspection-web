@@ -1,0 +1,45 @@
+{
+  "converter_release": "2.1.5",
+  "source_sha256": "0ee56ea516f7d4136313034b54ca765e49a4c7cba5b1b97ef29d9721efc7a80c",
+  "metadata_sha256": "673ac8a0ac57d6d66eebb4d8b6f7e3617e5611efe6c2d60ebfa541784f2f58e8",
+  "octree_sha256": "ca53090299ea4199809d8579dac7ee982e65ca8c8517893e152f00ff7e91e880",
+  "point_count": 80003,
+  "attributes": [
+    "position",
+    "intensity",
+    "return number",
+    "number of returns",
+    "classification flags",
+    "classification",
+    "user data",
+    "scan angle",
+    "point source id",
+    "gps-time",
+    "rgb",
+    "NIR"
+  ],
+  "bytes_per_point": 39,
+  "essential_display_checks": {
+    "point_count": true,
+    "preserved_identity_attributes": true,
+    "NIR_exact": true,
+    "coordinate_error_within_one_output_step": true
+  },
+  "changed_point_counts_by_attribute": {
+    "NIR": 0,
+    "return number": 1895,
+    "number of returns": 7758,
+    "scan angle": 0,
+    "user data": 0
+  },
+  "signed_angle_metadata_issues": [],
+  "coordinate_max_absolute_error_m": [
+    0.0009999999310821295,
+    0.0010000001639127731,
+    0.0009999999999763531
+  ],
+  "duplicate_alignment_group_sizes": [],
+  "output_projection": "",
+  "scope": "All point records compared; source survey accuracy and browser rendering not validated",
+  "workflow_run": "https://github.com/HenryB-GIS/lidar-inspection-web/actions/runs/48549984675"
+}
