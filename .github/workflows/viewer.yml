@@ -1,0 +1,54 @@
+name: Build and inspect Gisborne viewer
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'data/gisborne_sample.laz'
+      - 'scripts/verify_viewer_build.py'
+      - '.github/workflows/viewer.yml'
+permissions:
+  contents: read
+jobs:
+  viewer:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+          cache-dependency-path: requirements-audit.txt
+      - run: python -m pip install -r requirements-audit.txt
+      - name: Fetch pinned converter and verify release checksum
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $package = Join-Path $env:RUNNER_TEMP 'PotreeConverter_2.1.5.zip'
+          Invoke-WebRequest 'https://github.com/potree/PotreeConverter/releases/download/2.1.5/PotreeConverter_2.1.5_x64_windows.zip' -OutFile $package
+          $expected = 'a05bc3a936e41705649dc41b9ae4300ee5273ed23a3f1845e94690ca142e6248'
+          if ((Get-FileHash $package -Algorithm SHA256).Hash.ToLowerInvariant() -ne $expected) { throw 'Converter checksum mismatch' }
+          Expand-Archive -LiteralPath $package -DestinationPath (Join-Path $env:RUNNER_TEMP 'potree')
+      - name: Convert the preserved format-8 sample
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $executables = @(Get-ChildItem (Join-Path $env:RUNNER_TEMP 'potree') -Recurse -Filter 'PotreeConverter.exe')
+          if ($executables.Count -ne 1) { throw 'Expected one converter executable' }
+          $sample = Join-Path $env:GITHUB_WORKSPACE 'data/gisborne_sample.laz'
+          $site = Join-Path $env:GITHUB_WORKSPACE 'viewer-build'
+          Push-Location $executables[0].Directory.FullName
+          try {
+            & $executables[0].FullName $sample -o $site --generate-page index --encoding DEFAULT
+            if ($LASTEXITCODE -ne 0) { throw 'Converter failed' }
+          } finally { Pop-Location }
+      - name: Compare all output records and add attribution
+        run: python scripts/verify_viewer_build.py --source data/gisborne_sample.laz --site viewer-build
+      - name: Preserve build evidence even if verification fails
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gisborne-viewer-review
+          path: viewer-build/
+          if-no-files-found: warn
+          retention-days: 30

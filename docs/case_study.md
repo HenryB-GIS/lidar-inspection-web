@@ -15,7 +15,7 @@ A read-only header audit on 9 December 2026 recovered:
 | Mexico.las | 1.2 | 1 | 5,005,397 |
 | Gisborne.laz | 1.4 | 8 | 677,901 |
 
-The Gisborne header includes RGB and NIR dimensions. The source format described in the report is therefore supported by the surviving file. The converted output and deployable Gisborne viewer have not yet been recovered, so this repository does **not** claim a verified lossless conversion or contain a working Potree demo.
+The Gisborne header includes RGB and NIR dimensions. The source format described in the report is therefore supported by the surviving file. The original viewer was later recovered from the build folder explicitly named in the report. Its intermediate downgraded LAZ remains absent. This repository does **not** claim a lossless conversion or a visually verified new public demo.
 
 The header audit also records scales, offsets, bounds, CRS metadata, file sizes and hashes. Those are reported metadata, not record-level validation. Hamilton's header minimum Z of -580.107 is an inspection flag; without checking records and classifications, no explanation is asserted.
 
@@ -34,13 +34,41 @@ The new auditor decompressed all 677,901 points, rather than relying on header d
 
 These categories overlap and must not be added together. The scan-angle comparison uses the format-8 unit of 0.006 degrees against the older integer-degree rank. This is potential precision loss, not an observed comparison with the missing original output. NIR ranges from 256 to 60,416. Horizontal CRS metadata identifies EPSG:2193 and the vertical component EPSG:7839; that metadata does not independently establish positional or height accuracy.
 
-An in-memory conversion probe using laspy 2.5.4, requesting LAS 1.2 format 3, raises `OverflowError: value 11 is greater than allowed (max: 7)`. No converted cloud is written. The original converter may have handled these fields differently; without its output, its exact losses remain unknown. Clamping returns, dropping points or silently discarding NIR would not be an acceptable preservation claim.
+An in-memory conversion probe using laspy 2.5.4, requesting LAS 1.2 format 3, raises `OverflowError: value 11 is greater than allowed (max: 7)`. No converted cloud is written by that probe. The recovered viewer now permits a separate measurement of the original conversion chain's changes, described below. Clamping returns, dropping points or silently discarding NIR would not be an acceptable preservation claim.
 
 The audit and three small tests are in [audit_gisborne.py](../scripts/audit_gisborne.py) and [test_legacy_preflight.py](../tests/test_legacy_preflight.py). Exact counts, histograms, source hash and software versions are in [gisborne_point_audit.json](../evidence/gisborne_point_audit.json). The preflight deliberately covers format 8 to standard format 3; it is not a universal LAS validator or a complete metadata-compatibility test.
 
 ### A better next conversion target
 
 The official [PotreeConverter 2.1.3 release](https://github.com/potree/PotreeConverter/releases/tag/2.1.3) added format-8 support; [2.1.5](https://github.com/potree/PotreeConverter/releases/tag/2.1.5) records a correction to NIR handling. Those release notes justify testing 2.1.5 directly from the preserved source. They do not prove that a new output retains every field. The next acceptance check must inspect counts, coordinate encoding, returns, NIR and reference metadata before any viewer is described as validated.
+
+## What actually happened in the original viewer
+
+The recovered `Gisborne.html` references a complete Potree cloud with 677,901 records, 248 hierarchy nodes and an uncompressed 35-byte record layout. The hierarchy byte ranges partition the point payload without gaps or overlaps. All records were matched to the source using GPS time, intensity, RGB, point source ID and classification. One two-record duplicate key was resolved by a unique minimum-distance coordinate assignment.
+
+| Attribute | Measured source-to-viewer result |
+| --- | --- |
+| Point count and matching identity attributes | All 677,901 records accounted for |
+| Coordinates | Maximum change approximately 1 mm per axis |
+| Number of returns | 66,130 records changed; values capped at seven |
+| Return number | 16,154 records changed; remapped for pulses with more than seven returns |
+| Scan angle | Rounded to nearest degree, with half values rounded away from zero; maximum change 0.5 degrees |
+| NIR | Field absent from viewer output |
+| Projection metadata | Empty in recovered viewer metadata |
+
+For a pulse declaring more than seven returns, the observed mapping assigns its final return to seven and caps other return numbers at six. This exactly matches the decoded records. It is more specific than assuming every return number was simply capped at seven.
+
+The scan-angle payload has the signed values expected for the older LAS field, but its viewer metadata declares an unsigned type despite negative bounds. That inconsistency is recorded; actual browser rendering has not been tested. Likewise, an empty projection string does not mean the coordinates were reprojected.
+
+These are measurements across the full source-to-viewer chain. They do not isolate which intermediate program introduced each change, because the downgraded LAZ is missing. The original report already mentioned downgrade warnings; the new audit quantifies their consequences. [Complete comparison and hashes](../evidence/archived_viewer_comparison.json).
+
+## Reproducible display revision
+
+A new 80,003-point display sample preserves format 8 and all source dimensions. It selects 80,000 records using a fixed random seed and adds three rare or extended-return examples. Complete point-record equality, CRS, scale and offset checks pass after LAZ writing and rereading. This display selection is not a weighted analysis sample.
+
+An automated, checksum-pinned converter build and full-record output validator are included. They deliberately distinguish required display checks from measured attribute differences. The generated viewer links its validation JSON and displays any differences, with source attribution. The build remains under review and does not automatically deploy a public site.
+
+The [source and licence record](../DATA_SOURCES.md) identifies the OpenTopography/LINZ dataset and its CC BY 4.0 terms. This resolves the Gisborne sample's attribution question; it does not license unrelated coursework clouds or the complete report.
 
 Format references: [ASPRS LAS specification archive](https://www.asprs.org/divisions-committees/lidar-division/laser-las-file-format-exchange-activities) and [laspy conversion API](https://laspy.readthedocs.io/en/latest/api/laspy.lib.html#laspy.lib.convert). Source-format dimensions can also be inspected through laspy's point-format definitions.
 
@@ -52,6 +80,6 @@ The course's ground-classification experiment is outside this case study: it had
 
 ## Next edition
 
-Test the current format-8-capable conversion from the preserved source and inspect the resulting attributes. Confirm source data terms and use a suitably small permitted sample for web hosting. Preserve the source and document every intended loss. The archived conversion remains unverified.
+Run and inspect the new converter build, address or clearly bound any remaining attribute differences, review browser behaviour, then publish the attributed demonstration. Preserve the source and keep the original conversion audit available as the before state.
 
-Source: `Lidar_Briscoe_108478.pdf`, especially pp13-16, 30-38 and 40-43; the four files listed in [header_audit.json](../evidence/header_audit.json). Full clouds and course material are not included.
+Source: `Lidar_Briscoe_108478.pdf`, especially pp13-16, 30-38 and 40-43; the four files listed in [header_audit.json](../evidence/header_audit.json), and the recovered original viewer. Only the attributed display sample is included, not the full clouds or course report.
