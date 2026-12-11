@@ -1,4 +1,4 @@
-name: Build and inspect Gisborne viewer
+name: Build, inspect and publish Gisborne viewer
 on:
   workflow_dispatch:
   push:
@@ -11,6 +11,9 @@ on:
       - '.github/workflows/viewer.yml'
 permissions:
   contents: read
+concurrency:
+  group: gisborne-pages
+  cancel-in-progress: false
 jobs:
   viewer:
     runs-on: windows-latest
@@ -55,3 +58,30 @@ jobs:
           path: viewer-build/
           if-no-files-found: warn
           retention-days: 30
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    needs: viewer
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Download the checked viewer
+        uses: actions/download-artifact@v4
+        with:
+          name: gisborne-viewer-review
+          path: viewer-build
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+      - name: Package the checked site
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: viewer-build
+      - name: Publish to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
