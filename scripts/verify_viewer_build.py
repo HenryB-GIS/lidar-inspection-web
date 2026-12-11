@@ -141,6 +141,7 @@ def main():
         note += ' Extended returns restored from source after conversion.'
     banner = f'''<header class="portfolio-banner"><strong>Gisborne LiDAR: inspecting a conversion</strong>
 <span>{len(target):,} sampled points. Display derivative; not the complete survey.</span>
+<div class="portfolio-controls"><label for="portfolio-colour">Colour by </label><select id="portfolio-colour" disabled><option value="rgba">RGB</option><option value="elevation">Height</option><option value="classification">Source classification</option><option value="intensity">Intensity</option><option value="return number">Return number</option></select> <button id="portfolio-fit" type="button" disabled>Fit cloud</button> <span>Drag to rotate; scroll to zoom. Menu opens advanced controls.</span></div>
 <small>{html.escape(note)} <a href="build_validation.json">Full checks</a> ·
 <a href="https://github.com/HenryB-GIS/lidar-inspection-web">Project and methods</a></small>
 <small>Copyright in the underlying dataset from which this work has been derived is owned by NIWA.
@@ -149,8 +150,26 @@ Landpro; LINZ / OpenTopography. <a href="https://doi.org/10.5069/G9MK6B34">Sourc
     css = '''<style>.portfolio-banner{position:absolute;inset:0 0 auto;z-index:10000;box-sizing:border-box;height:112px;padding:12px 18px;background:#f6f8fa;color:#172734;font:14px/1.35 system-ui,sans-serif;overflow:auto}.portfolio-banner strong,.portfolio-banner span,.portfolio-banner small{display:block}.portfolio-banner strong{font-size:18px}.portfolio-banner a{color:#14577b}.potree_container{top:112px!important;height:calc(100% - 112px)!important}@media(max-width:700px){.portfolio-banner{height:170px}.potree_container{top:170px!important;height:calc(100% - 170px)!important}}</style>'''
     page = args.site / 'index.html'
     content = page.read_text(encoding='utf-8')
+    # Keep the first view uncluttered; the Potree menu remains available.
+    content = content.replace('viewer.toggleSidebar();', '// Sidebar starts closed.')
+    content = content.replace('scene.addPointCloud(pointcloud);', '''scene.addPointCloud(pointcloud);
+            pointcloud.name = "Gisborne display sample";
+            document.getElementById("portfolio-colour").disabled = false;
+            document.getElementById("portfolio-fit").disabled = false;''')
+    content = content.replace('user-scalable=no', 'user-scalable=yes')
+    controls = '''<style>
+.portfolio-banner{height:auto;max-height:45vh}.portfolio-controls{margin:6px 0;display:flex;flex-wrap:wrap;gap:6px;align-items:center}.portfolio-controls span{font-size:12px}.portfolio-controls select,.portfolio-controls button{font:inherit;padding:4px 8px;border:1px solid #799095;border-radius:4px;background:white;color:#172734}.portfolio-controls :focus-visible{outline:3px solid #bc613a;outline-offset:2px}.potree_container{top:var(--portfolio-header,180px)!important;height:calc(100% - var(--portfolio-header,180px))!important}
+</style><script>
+const banner = document.querySelector('.portfolio-banner');
+new ResizeObserver(() => document.documentElement.style.setProperty('--portfolio-header', banner.getBoundingClientRect().height + 'px')).observe(banner);
+document.getElementById('portfolio-colour').addEventListener('change', event => {
+    for (const cloud of viewer.scene.pointclouds) cloud.material.activeAttributeName = event.target.value;
+});
+document.getElementById('portfolio-fit').addEventListener('click', () => viewer.fitToScreen());
+</script>'''
     content = content.replace('<title>Potree Viewer</title>', '<title>Gisborne LiDAR | Henry Briscoe</title>')
     content = content.replace('</head>', css + '</head>').replace('<body>', '<body>' + banner)
+    content = content.replace('</body>', controls + '</body>')
     page.write_text(content, encoding='utf-8')
     print(json.dumps(report, indent=2))
     if not all(essentials.values()):
