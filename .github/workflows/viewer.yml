@@ -85,3 +85,40 @@ jobs:
       - name: Publish to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+
+      - name: Check published point-cloud byte ranges
+        env:
+          SITE_URL: ${{ steps.deployment.outputs.page_url }}
+        shell: python
+        run: |
+          import hashlib, json, os, urllib.request, urllib.error
+          from pathlib import Path
+          site = Path("viewer-build")
+          metadata = list(site.glob("pointclouds/**/metadata.json"))
+          assert len(metadata) == 1, metadata
+          failures = []
+          for name in ("metadata.json", "hierarchy.bin", "octree.bin"):
+              local = metadata[0].parent / name
+              expected = local.read_bytes()
+              url = os.environ["SITE_URL"].rstrip("/") + "/" + local.relative_to(site).as_posix()
+              ranges = [None] if name.endswith(".json") else [None, (0, 21), (22, 43)]
+              for part in ranges:
+                  headers = {} if part is None else {"Range": f"bytes={part[0]}-{part[1]}", "content-type": "multipart/byteranges"}
+                  try:
+                      with urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=30) as response:
+                          body = response.read()
+                          want = expected if part is None else expected[part[0]:part[1]+1]
+                          matched = body == want
+                          record = {"file": name, "range": part, "status": response.status,
+                                    "content_type": response.headers.get("Content-Type"),
+                                    "content_range": response.headers.get("Content-Range"),
+                                    "received_bytes": len(body), "expected_bytes": len(want), "matches_build": matched}
+                          print(json.dumps(record))
+                          if not matched:
+                              print("Unexpected response prefix:", repr(body[:160]))
+                              failures.append(record)
+                  except Exception as error:
+                      print(name, part, type(error).__name__, str(error))
+                      failures.append(str(error))
+          if failures:
+              raise SystemExit("Published payload checks failed; inspect response diagnostics above")
