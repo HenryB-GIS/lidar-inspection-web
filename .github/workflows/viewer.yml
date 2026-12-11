@@ -50,6 +50,31 @@ jobs:
           } finally { Pop-Location }
       - name: Restore extended returns, compare all records and add attribution
         run: python scripts/verify_viewer_build.py --source data/gisborne_sample.laz --site viewer-build --repair-returns
+      - name: Make generated range requests compatible with static hosting
+        shell: python
+        run: |
+          import hashlib, json
+          from pathlib import Path
+          loader = Path("viewer-build/libs/potree/potree.js")
+          content = loader.read_text(encoding="utf-8")
+          bad_header = "'content-type': 'multipart/byteranges',"
+          count = content.count(bad_header)
+          if count != 2:
+              raise SystemExit(f"Expected two pinned-loader header occurrences, found {count}")
+          # A bodyless single-range GET does not send a multipart request body.
+          # Keep the Range header; do not alter the decoder or point-cloud bytes.
+          patched = content.replace(bad_header, "// No multipart Content-Type on a bodyless range GET.")
+          loader.write_text(patched, encoding="utf-8")
+          report_path = Path("viewer-build/build_validation.json")
+          report = json.loads(report_path.read_text(encoding="utf-8"))
+          report["browser_delivery_patch"] = {
+              "removed_multipart_request_headers": count,
+              "reason": "GitHub Pages rejected bundled multipart headers with HTTP 400",
+              "loader_sha256": hashlib.sha256(loader.read_bytes()).hexdigest(),
+              "point_payload_changed": False
+          }
+          report_path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+          print(json.dumps(report["browser_delivery_patch"]))
       - name: Preserve build evidence even if verification fails
         if: always()
         uses: actions/upload-artifact@v4
@@ -91,7 +116,7 @@ jobs:
           SITE_URL: ${{ steps.deployment.outputs.page_url }}
         shell: python
         run: |
-          import hashlib, json, os, urllib.request, urllib.error
+          import json, os, urllib.request, urllib.error
           from pathlib import Path
           site = Path("viewer-build")
           metadata = list(site.glob("pointclouds/**/metadata.json"))
@@ -103,7 +128,7 @@ jobs:
               url = os.environ["SITE_URL"].rstrip("/") + "/" + local.relative_to(site).as_posix()
               ranges = [None] if name.endswith(".json") else [None, (0, 21), (22, 43)]
               for part in ranges:
-                  headers = {} if part is None else {"Range": f"bytes={part[0]}-{part[1]}", "content-type": "multipart/byteranges"}
+                  headers = {} if part is None else {"Range": f"bytes={part[0]}-{part[1]}"}
                   try:
                       with urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=30) as response:
                           body = response.read()
