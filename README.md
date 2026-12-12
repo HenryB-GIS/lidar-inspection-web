@@ -1,47 +1,46 @@
-# LiDAR inspection and browser delivery
+# What did the LiDAR conversion change?
 
-My UNIGIS LiDAR coursework explored point-cloud inspection and preparing a Gisborne dataset for a Potree browser viewer. A format-compatibility problem provides the central question: **what changes when a cloud is converted so another tool can read it?**
+The original 3D viewer showed a patch of forest near Gisborne, New Zealand. It also kept all **677,901 points**. Yet the conversion changed the recorded number of returns for **66,130 points** and dropped the near-infrared channel.
 
-**Status: data checks pass; browser review pending.** All 677,901 source and archived viewer points have been compared. The revised 80,003-point viewer build restores extended returns and passes its record-level checks. No new public demo or visual pass is claimed yet.
+A single laser pulse can reflect off several surfaces, such as a treetop and the ground beneath it. The order and number of those reflections help describe the structure of the forest. A plausible picture can hide changes to that information.
 
-## Evidence already recovered
+**[Explore the 3D sample](https://henryb-gis.github.io/lidar-inspection-web/)** · [Read the case study](docs/case_study.md) · [Data and attribution](DATA_SOURCES.md)
 
-The surviving Gisborne source is LAS 1.4, point format 8 with **677,901 decoded points**. A full record audit found a concrete compatibility problem: 66,130 points declare more than seven returns, exceeding the older format's standard field capacity. Every point has nonzero NIR data, which has no standard target field in point format 3. A direct laspy conversion is rejected rather than silently narrowing the return field.
+## Try it in the viewer
 
-The original viewer was subsequently recovered from its recorded build folder. Its point count, RGB, intensity, classification, source ID and GPS-time values match the source, but it changed 16,154 return numbers and 66,130 return counts, omitted NIR and rounded scan angles. Coordinates differ by at most approximately 1 mm per axis. The intermediate converted LAZ is still absent, so these changes are measured across the complete source-to-viewer chain.
+Choose **Height** to see how the canopy varies, then **Return number** to see the sequence of reflections. Drag to rotate, scroll to zoom and select **Fit cloud** to bring the sample back into view. The menu opens Potree's advanced controls.
 
-The revised approach keeps the source format and tests a compatible viewer conversion. A successful screenshot alone does not demonstrate data preservation. [Read the measured before state](evidence/archived_viewer_comparison.json).
+The viewer shows **80,003 points** selected from my coursework data. It includes a few deliberately chosen rare examples, so it cannot be used to estimate how common they are across the survey.
 
-[Read the case study](docs/case_study.md) · [Inspect the header audit](evidence/header_audit.json)
+## What the checks found
 
-The audit includes three further coursework samples, with point formats, declared counts, coordinate metadata, file sizes and hashes. Those three remain header-only inspections. [The Gisborne record audit](evidence/gisborne_point_audit.json) additionally verifies decoded count, coordinate bounds, finite coordinates, return-number consistency and an unchanged source hash.
+| Stage | Result |
+| --- | --- |
+| [Original conversion](evidence/archived_viewer_comparison.json) | All points matched. The return number changed for 16,154 points and the return count changed for 66,130. Scan angles were rounded. |
+| [New conversion of the sample](evidence/viewer_build_before_repair.json) | PotreeConverter 2.1.5 retained near-infrared values and scan angles but changed 1,895 return numbers and 7,758 return counts. |
+| [After repair](evidence/viewer_build_after_repair.json) | Both return fields matched the source for every sample point when the saved file was read again. Coordinate changes stayed within about 1 mm per axis. |
 
-## Reproduce the inspection
+A point can have changes to both fields, so the two figures in each row overlap. The original intermediate file is missing, so the first comparison covers the entire conversion process. It cannot identify which program introduced each change.
+
+## How to check the work
+
+The Python tools match points even when the converter changes their order. The repair uses the original sample values and stops if point identities or coordinates disagree beyond the checks described in the [case study](docs/case_study.md). The source file must keep its original hash.
+
+GitHub Actions verifies the converter download, builds the sample and checks every record before deployment. It also compares the files and selected byte ranges served by GitHub Pages with the build. [See the browser review and delivery checks](docs/viewer_review.md).
+
+Run the nine tests from the repository root with Python 3.11.
 
 ```console
 python -m pip install -r requirements-audit.txt
-python scripts/inspect_headers.py --archive "PATH/TO/LiDAR in Theory and Application"
-python scripts/audit_gisborne.py --source "PATH/TO/Gisborne.laz" --output evidence/gisborne_point_audit.json
-python scripts/compare_archived_viewer.py --source "PATH/TO/Gisborne.laz" --viewer-cloud "PATH/TO/build/pointclouds/Gisborne" --output evidence/archived_viewer_comparison.json
 python -m unittest discover -s tests -v
 ```
 
-Tested against the private archive with Python 3.11 and laspy 2.5.4. Nine tests cover format limits, point alignment and repair of reordered records, including refusal on mismatched inputs. The source files remain unchanged; the explicit repair option changes only the generated viewer derivative.
+The [included LAZ](data/gisborne_sample.laz) is sufficient to rebuild the demonstration using the Windows steps in the [viewer workflow](.github/workflows/viewer.yml). The [sample manifest](evidence/sample_manifest.json) records the selection method and roundtrip checks. Repeating the original full comparison requires the archived coursework cloud and viewer, which are excluded from this repository.
 
-## New display sample and build
+## My contribution and the limits of the result
 
-The included [format-8 sample](data/gisborne_sample.laz) retains all source point dimensions, including NIR and extended returns. It contains 80,003 points selected by a documented deterministic method. Its compressed-file roundtrip checks pass. [Sample manifest](evidence/sample_manifest.json) · [Data licence and credits](DATA_SOURCES.md).
+For my UNIGIS coursework I inspected the point clouds, investigated compatibility and used existing conversion tools and Potree to prepare the original viewer. The Python audits, sample preparation, repair, tests, interface and publication workflow were developed with AI assistance in December 2026.
 
-The first checksum-pinned PotreeConverter 2.1.5 build preserved NIR and scan angles, but still changed 1,895 return numbers and 7,758 return counts. [Measured first-build evidence](evidence/viewer_build_before_repair.json).
-
-The revised workflow explicitly restores the two return fields from matched source records, rereads the written bytes and checks the result. It also restores horizontal projection metadata and preserves the full source CRS as WKT. The complete generated build passed on 10 December 2026: all 80,003 points were matched, and return values, NIR, scan angles and user data match the source exactly. Coordinate changes stay within approximately 1 mm per axis. [After-repair evidence](evidence/viewer_build_after_repair.json).
-
-This is a display derivative: coordinates are quantised and some acquisition flags are not exported separately. The included LAZ retains the source dimensions. Record-level agreement does not establish survey accuracy or correct browser rendering.
-
-The workflow saves a review artifact; it does not automatically publish a website. Its browser appearance and interactions still require review. [Open and review the build](docs/viewer_review.md).
-
-## Contribution and next step
-
-I used existing LiDAR tools and Potree for the original coursework. The auditors, tests, sample preparation, build workflow and portfolio text are AI-assisted additions from December 2026. The original data are credited to their providers. No validated classifier or lossless conversion is claimed.
+The revised viewer still rounds coordinates and omits some acquisition flags as separate fields. Keep the LAZ for analysis. The audit checks data preservation and leaves survey accuracy and the supplied classifications unevaluated.
 
 [Portfolio](https://henryb-gis.github.io/) · [GitHub profile](https://github.com/HenryB-GIS)

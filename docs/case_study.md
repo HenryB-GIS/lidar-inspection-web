@@ -15,7 +15,7 @@ A read-only header audit on 9 December 2026 recovered:
 | Mexico.las | 1.2 | 1 | 5,005,397 |
 | Gisborne.laz | 1.4 | 8 | 677,901 |
 
-The Gisborne header includes RGB and NIR dimensions. The source format described in the report is therefore supported by the surviving file. The original viewer was later recovered from the build folder explicitly named in the report. Its intermediate downgraded LAZ remains absent. This repository does **not** claim a lossless conversion or a visually verified new public demo.
+The Gisborne header includes RGB and NIR dimensions. The source format described in the report is therefore supported by the surviving file. The original viewer was later recovered from the build folder explicitly named in the report. Its intermediate downgraded LAZ remains absent. The revised sample is available in a [public viewer](https://henryb-gis.github.io/lidar-inspection-web/). It is an inspected display derivative, not a lossless conversion.
 
 The header audit also records scales, offsets, bounds, CRS metadata, file sizes and hashes. Those are reported metadata, not record-level validation. Hamilton's header minimum Z of -580.107 is an inspection flag; without checking records and classifications, no explanation is asserted.
 
@@ -38,9 +38,9 @@ An in-memory conversion probe using laspy 2.5.4, requesting LAS 1.2 format 3, ra
 
 The audit and three small tests are in [audit_gisborne.py](../scripts/audit_gisborne.py) and [test_legacy_preflight.py](../tests/test_legacy_preflight.py). Exact counts, histograms, source hash and software versions are in [gisborne_point_audit.json](../evidence/gisborne_point_audit.json). The preflight deliberately covers format 8 to standard format 3; it is not a universal LAS validator or a complete metadata-compatibility test.
 
-### A better next conversion target
+### Choosing a converter for the revised sample
 
-The official [PotreeConverter 2.1.3 release](https://github.com/potree/PotreeConverter/releases/tag/2.1.3) added format-8 support; [2.1.5](https://github.com/potree/PotreeConverter/releases/tag/2.1.5) records a correction to NIR handling. Those release notes justify testing 2.1.5 directly from the preserved source. They do not prove that a new output retains every field. The next acceptance check must inspect counts, coordinate encoding, returns, NIR and reference metadata before any viewer is described as validated.
+The official [PotreeConverter 2.1.3 release](https://github.com/potree/PotreeConverter/releases/tag/2.1.3) added format-8 support; [2.1.5](https://github.com/potree/PotreeConverter/releases/tag/2.1.5) records a correction to NIR handling. Those release notes justify testing 2.1.5 directly from the preserved source. They do not prove that a new output retains every field. The revised build therefore checks counts, coordinates, returns, NIR and reference metadata.
 
 ## What actually happened in the original viewer
 
@@ -58,7 +58,7 @@ The recovered `Gisborne.html` references a complete Potree cloud with 677,901 re
 
 For a pulse declaring more than seven returns, the observed mapping assigns its final return to seven and caps other return numbers at six. This exactly matches the decoded records. It is more specific than assuming every return number was simply capped at seven.
 
-The scan-angle payload has the signed values expected for the older LAS field, but its viewer metadata declares an unsigned type despite negative bounds. That inconsistency is recorded; actual browser rendering has not been tested. Likewise, an empty projection string does not mean the coordinates were reprojected.
+The scan-angle payload has the signed values expected for the older LAS field, but its viewer metadata declares an unsigned type despite negative bounds. That inconsistency is recorded; the original archived viewer was not retested in a browser. Likewise, an empty projection string does not mean the coordinates were reprojected.
 
 These are measurements across the full source-to-viewer chain. They do not isolate which intermediate program introduced each change, because the downgraded LAZ is missing. The original report already mentioned downgrade warnings; the new audit quantifies their consequences. [Complete comparison and hashes](../evidence/archived_viewer_comparison.json).
 
@@ -81,7 +81,7 @@ The complete revised build passed on 10 December 2026. All 80,003 points matched
 
 The two return-change counts overlap. They are field-specific counts, not a sum of distinct affected points.
 
-The generated viewer links its validation JSON and displays attribution. Coordinates remain quantised, and scanner channel, scan-direction flag and edge-of-flight-line flag are not exported as separate viewer fields. The original source and the included format-8 LAZ sample retain their dimensions. This is an inspected display derivative, not a lossless LAS replacement. The workflow saves a review artifact and does not automatically deploy a public site.
+The generated viewer links its validation JSON and displays attribution. Coordinates remain quantised, and scanner channel, scan-direction flag and edge-of-flight-line flag are not exported as separate viewer fields. The original source and the included format-8 LAZ sample retain their dimensions. This is an inspected display derivative, not a lossless LAS replacement. The workflow saves a review artifact and deploys checked builds from main to GitHub Pages. A separate delivery check compares hosted files and HTTP byte-range responses with the build.
 
 The [source and licence record](../DATA_SOURCES.md) identifies the OpenTopography/LINZ dataset and its CC BY 4.0 terms. This resolves the Gisborne sample's attribution question; it does not license unrelated coursework clouds or the complete report.
 
@@ -93,8 +93,8 @@ I used existing LiDAR tools and Potree for the original exercise, inspected data
 
 The course's ground-classification experiment is outside this case study: it had no independent accuracy assessment. A LASD reference file is also not compressed point data. The useful claim here is practical inspection and an explicitly documented conversion question.
 
-## Next edition
+## Public demonstration
 
-Review browser behaviour using the [build-review instructions](viewer_review.md), then publish the attributed demonstration. The numerical checks are complete for their stated scope; visual and interaction checks remain separate. Preserve the source and keep both conversion audits available as before states.
+The attributed demonstration is published. [Browser review and deployment evidence](viewer_review.md) records its checks and the hosted-loading fault found during publication. Numerical agreement and visual behaviour remain separate checks. The source and both conversion audits are preserved as before states.
 
 Source: `Lidar_Briscoe_108478.pdf`, especially pp13-16, 30-38 and 40-43; the four files listed in [header_audit.json](../evidence/header_audit.json), and the recovered original viewer. Only the attributed display sample is included, not the full clouds or course report.
