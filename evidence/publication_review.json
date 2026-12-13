@@ -1,0 +1,79 @@
+{
+  "review_date": "2026-12-11",
+  "site": "https://henryb-gis.github.io/lidar-inspection-web/",
+  "viewer_commit": "b98b50b16f5792151c4da47106ee95ee6c9f09dd",
+  "build_and_delivery_run": 48803364527,
+  "unit_test_run": 48803364592,
+  "point_count": 80003,
+  "octree_sha256": "0ff6be18c1802918193d221f4872562b72e49f2900a5a635ff34cf62f6c5263b",
+  "original_failure": {
+    "observed_browsers": [
+      "ChatGPT in-app browser",
+      "Vivaldi on Windows"
+    ],
+    "symptom": "Empty scene; Invalid array length while parsing root hierarchy",
+    "diagnostic_run": 48802546081,
+    "full_files_match_build": true,
+    "range_requests_with_multipart_content_type_status": 400
+  },
+  "repair": {
+    "commit": "3b46e3b02e0d3a5742edf599b12d763c7efca909",
+    "verified_run": 48802890443,
+    "removed_request_header": "Content-Type: multipart/byteranges",
+    "patched_occurrences": 2,
+    "range_status": 206,
+    "files": [
+      "metadata.json",
+      "hierarchy.bin",
+      "octree.bin"
+    ],
+    "binary_ranges": [
+      [
+        0,
+        21
+      ],
+      [
+        22,
+        43
+      ]
+    ],
+    "all_received_bytes_match_build": true,
+    "point_payload_changed": false
+  },
+  "browser_review": {
+    "browser": "ChatGPT in-app Chromium browser",
+    "desktop_viewport": [
+      1280,
+      720
+    ],
+    "narrow_requested_viewport": [
+      390,
+      844
+    ],
+    "narrow_document_client_width": 390,
+    "narrow_document_scroll_width": 390,
+    "observed_passes": [
+      "RGB rendering",
+      "height colouring",
+      "source classification colouring",
+      "intensity colouring",
+      "return-number colouring",
+      "drag rotation",
+      "scroll zoom",
+      "fit by click and Enter",
+      "sidebar open and close",
+      "narrow layout and colour/fit controls",
+      "Full checks JSON link"
+    ],
+    "captured_error_warning_entries": 0,
+    "captured_failed_load_messages": 0
+  },
+  "limits": [
+    "No full accessibility or screen-reader audit",
+    "No touch-device or broad cross-browser performance assessment",
+    "Display colours do not independently validate numeric attributes",
+    "No independent source classification or survey accuracy assessment",
+    "Display sample; quantised coordinates; acquisition flags not exported separately"
+  ],
+  "assistance": "Publication fixes, interface, automated checks and review were AI-assisted."
+}

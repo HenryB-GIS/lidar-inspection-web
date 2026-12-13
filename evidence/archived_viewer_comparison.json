@@ -1,0 +1,66 @@
+{
+  "audit_date": "2026-12-10",
+  "source_sha256": "f5d33b9ead4b9d345fbf311847f3df7f15cd0bfeed2ae9b4e0fa6670d6a6efb7",
+  "archived_files": {
+    "metadata.json": {
+      "bytes": 3593,
+      "sha256": "66d79dfb58cd7746681751d6fe9bb0abe17ae88b428894896ca3379819e81032"
+    },
+    "hierarchy.bin": {
+      "bytes": 5456,
+      "sha256": "17ecc803196762241e53c930e19ffd76395d6b677b165807236f03fec33c3cc7"
+    },
+    "octree.bin": {
+      "bytes": 23726535,
+      "sha256": "7252e2aba5de03de456190d223bb1fcce45b6c53e2b5b4418957553cfcbdbed0"
+    }
+  },
+  "scope": "Every point in the recovered original viewer output; not a new viewer build or browser test",
+  "point_count": 677901,
+  "hierarchy_nodes": 248,
+  "bytes_per_point": 35,
+  "alignment_key": [
+    "gps_time",
+    "intensity",
+    "red",
+    "green",
+    "blue",
+    "point_source_id",
+    "classification"
+  ],
+  "duplicate_key_group_sizes": [
+    2
+  ],
+  "duplicate_resolution": "Unique minimum squared coordinate-distance assignment within each small group",
+  "checks": {
+    "point_count_agrees_source_payload_metadata_hierarchy": true,
+    "hierarchy_partitions_payload": true,
+    "preserved_attribute_key_multisets_equal": true,
+    "user_data_equal": true,
+    "number_of_returns_equals_source_capped_at_7": true,
+    "return_number_matches_observed_remapping": true,
+    "scan_angle_matches_nearest_degree_half_away_from_zero": true,
+    "coordinate_errors_within_one_output_step": true
+  },
+  "coordinate_max_absolute_error_m": [
+    0.0009999999310821295,
+    0.0010000001639127731,
+    0.0009999999999763531
+  ],
+  "coordinate_max_euclidean_error_m": 0.0017320508624005656,
+  "coordinate_rms_euclidean_error_m": 0.0014556975979577327,
+  "return_number_changed_points": 16154,
+  "number_of_returns_changed_points": 66130,
+  "return_mapping": "If original number_of_returns > 7: final return becomes 7, other returns are min(original_return, 6); otherwise unchanged",
+  "scan_angle_max_absolute_change_degrees": 0.5,
+  "nir_present_in_source_nonzero_count": 677901,
+  "nir_field_present_in_viewer": false,
+  "viewer_projection_metadata": "",
+  "scan_angle_metadata_type": "uint8",
+  "scan_angle_payload_interpretation": "Signed int8 per legacy LAS scan-angle-rank field; metadata uint8 is inconsistent with its negative bounds",
+  "limits": [
+    "Matching stored values does not establish survey accuracy.",
+    "Changes are measured across the complete source-to-viewer chain; intermediate converted LAZ is absent.",
+    "The browser renderer may apply additional transformations; it has not been visually checked."
+  ]
+}

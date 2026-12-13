@@ -1,0 +1,149 @@
+name: Build, inspect and publish Gisborne viewer
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'data/gisborne_sample.laz'
+      - 'scripts/verify_viewer_build.py'
+      - 'scripts/compare_archived_viewer.py'
+      - 'tests/**'
+      - 'requirements-audit.txt'
+      - '.github/workflows/viewer.yml'
+permissions:
+  contents: read
+concurrency:
+  group: gisborne-pages
+  cancel-in-progress: false
+jobs:
+  viewer:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+          cache-dependency-path: requirements-audit.txt
+      - run: python -m pip install -r requirements-audit.txt
+      - name: Fetch pinned converter and verify release checksum
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $package = Join-Path $env:RUNNER_TEMP 'PotreeConverter_2.1.5.zip'
+          Invoke-WebRequest 'https://github.com/potree/PotreeConverter/releases/download/2.1.5/PotreeConverter_2.1.5_x64_windows.zip' -OutFile $package
+          $expected = 'a05bc3a936e41705649dc41b9ae4300ee5273ed23a3f1845e94690ca142e6248'
+          if ((Get-FileHash $package -Algorithm SHA256).Hash.ToLowerInvariant() -ne $expected) { throw 'Converter checksum mismatch' }
+          Expand-Archive -LiteralPath $package -DestinationPath (Join-Path $env:RUNNER_TEMP 'potree')
+      - name: Convert the preserved format-8 sample
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $executables = @(Get-ChildItem (Join-Path $env:RUNNER_TEMP 'potree') -Recurse -Filter 'PotreeConverter.exe')
+          if ($executables.Count -ne 1) { throw 'Expected one converter executable' }
+          $sample = Join-Path $env:GITHUB_WORKSPACE 'data/gisborne_sample.laz'
+          $site = Join-Path $env:GITHUB_WORKSPACE 'viewer-build'
+          Push-Location $executables[0].Directory.FullName
+          try {
+            & $executables[0].FullName $sample -o $site --generate-page index --encoding DEFAULT
+            if ($LASTEXITCODE -ne 0) { throw 'Converter failed' }
+          } finally { Pop-Location }
+      - name: Restore extended returns, compare all records and add attribution
+        run: python scripts/verify_viewer_build.py --source data/gisborne_sample.laz --site viewer-build --repair-returns
+      - name: Make generated range requests compatible with static hosting
+        shell: python
+        run: |
+          import hashlib, json
+          from pathlib import Path
+          loader = Path("viewer-build/libs/potree/potree.js")
+          content = loader.read_text(encoding="utf-8")
+          bad_header = "'content-type': 'multipart/byteranges',"
+          count = content.count(bad_header)
+          if count != 2:
+              raise SystemExit(f"Expected two pinned-loader header occurrences, found {count}")
+          # A bodyless single-range GET does not send a multipart request body.
+          # Keep the Range header; do not alter the decoder or point-cloud bytes.
+          patched = content.replace(bad_header, "// No multipart Content-Type on a bodyless range GET.")
+          loader.write_text(patched, encoding="utf-8")
+          report_path = Path("viewer-build/build_validation.json")
+          report = json.loads(report_path.read_text(encoding="utf-8"))
+          report["browser_delivery_patch"] = {
+              "removed_multipart_request_headers": count,
+              "reason": "GitHub Pages rejected bundled multipart headers with HTTP 400",
+              "loader_sha256": hashlib.sha256(loader.read_bytes()).hexdigest(),
+              "point_payload_changed": False
+          }
+          report_path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+          print(json.dumps(report["browser_delivery_patch"]))
+      - name: Preserve build evidence even if verification fails
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gisborne-viewer-review
+          path: viewer-build/
+          if-no-files-found: warn
+          retention-days: 30
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    needs: viewer
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Download the checked viewer
+        uses: actions/download-artifact@v4
+        with:
+          name: gisborne-viewer-review
+          path: viewer-build
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+      - name: Package the checked site
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: viewer-build
+      - name: Publish to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+
+      - name: Check published point-cloud byte ranges
+        env:
+          SITE_URL: ${{ steps.deployment.outputs.page_url }}
+        shell: python
+        run: |
+          import json, os, urllib.request, urllib.error
+          from pathlib import Path
+          site = Path("viewer-build")
+          metadata = list(site.glob("pointclouds/**/metadata.json"))
+          assert len(metadata) == 1, metadata
+          failures = []
+          for name in ("metadata.json", "hierarchy.bin", "octree.bin"):
+              local = metadata[0].parent / name
+              expected = local.read_bytes()
+              url = os.environ["SITE_URL"].rstrip("/") + "/" + local.relative_to(site).as_posix()
+              ranges = [None] if name.endswith(".json") else [None, (0, 21), (22, 43)]
+              for part in ranges:
+                  headers = {} if part is None else {"Range": f"bytes={part[0]}-{part[1]}"}
+                  try:
+                      with urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=30) as response:
+                          body = response.read()
+                          want = expected if part is None else expected[part[0]:part[1]+1]
+                          matched = body == want
+                          record = {"file": name, "range": part, "status": response.status,
+                                    "content_type": response.headers.get("Content-Type"),
+                                    "content_range": response.headers.get("Content-Range"),
+                                    "received_bytes": len(body), "expected_bytes": len(want), "matches_build": matched}
+                          print(json.dumps(record))
+                          if not matched:
+                              print("Unexpected response prefix:", repr(body[:160]))
+                              failures.append(record)
+                  except Exception as error:
+                      print(name, part, type(error).__name__, str(error))
+                      failures.append(str(error))
+          if failures:
+              raise SystemExit("Published payload checks failed; inspect response diagnostics above")
